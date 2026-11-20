@@ -1,0 +1,57 @@
+
+es:
+  hello: "Hola mundo"
+  number:
+    currency:
+      format:
+        unit: "$US"
+        precision: 2
+        separator: ","
+        delimiter: "."
+        format: "%n&nbsp;%u"
+  layouts:
+    application:
+      title: "Biblioteca de Pragmatic"
+      home: "Inicio"
+      questions: "Preguntas"
+      news: "Noticias"
+      contact: "Contacto"
+      orders: "Pedidos"
+      products: "Productos"
+      users: "Usuarios"
+      logout: "Cerrar sesión"
+      login: "Iniciar sesión"
+
+  store:
+    index:
+      title_html: "Su Catálogo de Pragmatic"
+    product:
+      add_html: "Añadir al Carrito"
+  carts:
+    cart:
+      title: "Su Carrito"
+      total: "Total:"
+      empty: "Vaciar Carrito"
+      checkout: "Comprar"
+  orders:
+    new:
+      legend: "Por favor, introduzca sus datos"
+    form:
+      name: "Nombre"
+      address_html: "Dirección"
+      email: "E-mail"
+      pay_type: "Forma de pago"
+      pay_prompt_html: "Seleccione un método de pago"
+      submit: "Realizar Pedido"
+      pay_types:
+        "Check": "Cheque"
+        "Credit card": "Tarjeta de Crédito"
+        "Purchase order": "Orden de Compra"
+    check:
+      routing_number: "# de Enrutamiento"
+      account_number: "# de Cuenta"
+    cc:
+      cc_number: "Número"
+      expiration_date: "Expiración"
+    po:
+      po_number: "Número"

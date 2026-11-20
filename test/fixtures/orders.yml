@@ -1,0 +1,26 @@
+one:
+  name: Dave Thomas
+  address: MyText
+  email: dave@example.org
+  pay_type: Check
+  created_at: <%= 2.days.ago %>
+
+two:
+  name: MyString
+  address: MyText
+  email: MyString
+  pay_type: 1
+
+another_one:
+  name: Dave Thomas
+  address: MyText
+  email: dave@example.org
+  pay_type: Check
+  created_at: <%= 1.day.ago %>
+
+other_customer:
+  name: Other Customer
+  address: MyText
+  email: other@example.org
+  pay_type: Check
+  created_at: <%= 3.days.ago %>

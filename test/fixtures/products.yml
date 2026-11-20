@@ -1,0 +1,15 @@
+
+one:
+  title: Rails Basics
+  description: A book about learning Rails.
+  price: 9.99
+
+two:
+  title: Ruby Basics
+  description: A book about learning Ruby.
+  price: 9.99
+
+pragprog:
+  title: The Pragmatic Programmer
+  description: Your Journey To Mastery.
+  price: 39.99
