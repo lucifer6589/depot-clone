@@ -1,6 +1,8 @@
 require "pago"
 
 class Order < ApplicationRecord
+  ORDER_CALLBACK = OrderCallback.new
+
   has_many :line_items, dependent: :destroy
   has_many :support_requests, dependent: :nullify
 
@@ -12,10 +14,15 @@ class Order < ApplicationRecord
   validates :name, :address, :email, presence: true
   validates :pay_type, inclusion: pay_types.keys
 
-  # after_save runs for every object that saves. after_commit runs once per
-  # record, on the first instance saved in the transaction.
+  # Symbol callbacks from the previous experiment. Uncomment to compare.
   after_save :log_order_saved
   after_commit :log_order_committed, on: %i[create update]
+
+  # YOUR CODE: uncomment the four callback-object registrations below
+  after_save ORDER_CALLBACK
+  before_commit ORDER_CALLBACK
+  after_commit ORDER_CALLBACK, on: %i[create update]
+  after_rollback ORDER_CALLBACK
 
   def charge!(pay_type_params)
     payment_details = {}
