@@ -12,6 +12,10 @@ class Order < ApplicationRecord
   validates :name, :address, :email, presence: true
   validates :pay_type, inclusion: pay_types.keys
 
+  # YOUR CODE: uncomment the line below
+  after_commit :log_order_committed, on: :create
+  after_save :log_order_committed
+
   def charge!(pay_type_params)
     payment_details = {}
     payment_method = nil
@@ -52,5 +56,13 @@ class Order < ApplicationRecord
       item.cart_id = nil
       line_items << item
     end
+  end
+
+  private
+
+  # Supporting helper for the after_commit exercise. A real app would enqueue
+  # a job or send an email here, only after the order is safely committed.
+  def log_order_committed
+    Rails.logger.info "[Order ##{id}] committed - confirmation email would go to #{email}"
   end
 end
