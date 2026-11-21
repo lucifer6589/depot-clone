@@ -2,10 +2,10 @@ class Cart < ApplicationRecord
   before_destroy :ensure
   has_many :line_items,
     # YOUR CODE: uncomment the four callback lines below
-    # before_add: :log_before_add,
-    # after_add: :log_after_add,
-    # before_remove: :log_before_remove,
-    # after_remove: :log_after_remove,
+    before_add: :log_before_add,
+    after_add: :log_after_add,
+    before_remove: :log_before_remove,
+    after_remove: :log_after_remove,
     dependent: :destroy
   private def ensure
     puts "hiiii"
@@ -24,6 +24,13 @@ class Cart < ApplicationRecord
 
   def total_price
     line_items.sum { |item| item.total_price }
+  end
+
+  # YOUR CODE: uncomment this probe, then call cart.line_items_cached? in
+  # the console before and after you first read cart.line_items.
+  #
+  def line_items_cached?
+    line_items.loaded?
   end
 
   private
