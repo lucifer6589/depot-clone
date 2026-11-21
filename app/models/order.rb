@@ -12,9 +12,10 @@ class Order < ApplicationRecord
   validates :name, :address, :email, presence: true
   validates :pay_type, inclusion: pay_types.keys
 
-  # YOUR CODE: uncomment the line below
-  after_commit :log_order_committed, on: :create
-  after_save :log_order_committed
+  # after_save runs for every object that saves. after_commit runs once per
+  # record, on the first instance saved in the transaction.
+  after_save :log_order_saved
+  after_commit :log_order_committed, on: %i[create update]
 
   def charge!(pay_type_params)
     payment_details = {}
@@ -60,9 +61,13 @@ class Order < ApplicationRecord
 
   private
 
-  # Supporting helper for the after_commit exercise. A real app would enqueue
-  # a job or send an email here, only after the order is safely committed.
+  # Supporting helpers for the multiple-instances experiment. They include the
+  # Ruby object_id so you can tell which instance ran the callback.
+  def log_order_saved
+    Rails.logger.info "[Order ##{id}] after_save   object_id=#{object_id} name=#{name.inspect}"
+  end
+
   def log_order_committed
-    Rails.logger.info "[Order ##{id}] committed - confirmation email would go to #{email}"
+    Rails.logger.info "[Order ##{id}] after_commit object_id=#{object_id} name=#{name.inspect}"
   end
 end
