@@ -8,6 +8,17 @@ class LineItem < ApplicationRecord
   after_initialize :log_after_initialize
   after_find :log_after_find
 
+  # YOUR CODE: uncomment ONE line at a time, then create a LineItem.
+  # All three forms work, and in all of them `self` is the LineItem.
+  # after_create -> { puts "lambda0: self=#{self.class} id=#{id.inspect}" }
+  # after_create ->(record) { puts "lambda1: arg=#{record.class} same=#{record.equal?(self)}" }
+  # after_create do
+  #   puts "block0: self=#{self.class} id=#{id.inspect}"
+  # end
+  #
+  # This form does NOT work for normal callbacks (2 args = around_* only):
+  after_create ->(record, block) { puts "lambda2" }
+
   # YOUR CODE: uncomment this probe, then use it in the console while you
   # try build_cart / create_cart! / cart= / save! / reload_cart / reset_cart.
   
