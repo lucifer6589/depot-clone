@@ -6,6 +6,10 @@ class Order < ApplicationRecord
   has_many :line_items, dependent: :destroy
   has_many :support_requests, dependent: :nullify
 
+  # YOUR CODE: uncomment this has_one to practice assigning the same relationship
+  # from both sides (SupportRequest already has belongs_to :order).
+  has_one :support_request
+
   enum :pay_type, {
     "Check" => 0,
     "Credit card" => 1,
