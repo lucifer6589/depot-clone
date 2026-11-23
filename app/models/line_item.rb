@@ -17,7 +17,12 @@ class LineItem < ApplicationRecord
   # end
   #
   # This form does NOT work for normal callbacks (2 args = around_* only):
-  after_create ->(record, block) { puts "lambda2" }
+  # after_create ->(record, block) { puts "lambda2" }
+
+  # YOUR CODE: uncomment this callback, then try saving a LineItem with
+  # quantity: 0. `throw :abort` stops the save.
+  before_save :stop_if_quantity_is_zero
+  after_save {puts "after save still running after throw abort"}
 
   # YOUR CODE: uncomment this probe, then use it in the console while you
   # try build_cart / create_cart! / cart= / save! / reload_cart / reset_cart.
@@ -44,5 +49,13 @@ class LineItem < ApplicationRecord
 
   def log_after_find
     puts "[LineItem #{id.inspect}] after_find"
+  end
+
+  # Supporting helper for the throw :abort exercise.
+  def stop_if_quantity_is_zero
+    if quantity.to_i <= 0
+      errors.add(:quantity, "must be greater than 0")
+      throw :abort
+    end
   end
 end
