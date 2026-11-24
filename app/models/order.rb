@@ -9,6 +9,7 @@ class Order < ApplicationRecord
   # has_many :line_items, dependent: :destroy, autosave: false
 
   has_many :support_requests, dependent: :nullify
+  has_many :comments, as: :commentable, dependent: :destroy
 
   # Two-way assignment practice. SupportRequest already has belongs_to :order.
   has_one :support_request
