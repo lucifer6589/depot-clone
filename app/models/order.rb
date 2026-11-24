@@ -4,6 +4,10 @@ class Order < ApplicationRecord
   ORDER_CALLBACK = OrderCallback.new
 
   has_many :line_items, dependent: :destroy
+  # YOUR CODE: comment the line above, uncomment this one, and repeat the
+  # new-order + build experiment to see autosave: false on has_many.
+  # has_many :line_items, dependent: :destroy, autosave: false
+
   has_many :support_requests, dependent: :nullify
 
   # Two-way assignment practice. SupportRequest already has belongs_to :order.
