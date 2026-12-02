@@ -11,6 +11,11 @@ class Order < ApplicationRecord
   has_many :support_requests, dependent: :nullify
   has_many :comments, as: :commentable, dependent: :destroy
 
+  # Query Interface guide (bookstore example). `customer` is optional so the
+  # existing Depot checkout flow, which has no customer, still works.
+  belongs_to :customer, optional: true
+  has_and_belongs_to_many :books, join_table: "books_orders"
+
   # Two-way assignment practice. SupportRequest already has belongs_to :order.
   has_one :support_request
 
@@ -23,6 +28,10 @@ class Order < ApplicationRecord
     "Credit card" => 1,
     "Purchase order" => 2
   }
+
+  enum :status, [ :shipped, :being_packed, :complete, :cancelled ]
+  scope :created_before, ->(time) { where(created_at: ...time) }
+
   validates :name, :address, :email, presence: true
   validates :pay_type, inclusion: pay_types.keys
 

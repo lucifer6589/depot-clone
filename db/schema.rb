@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_061000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -61,6 +61,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_061000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "authors", force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "first_name"
+    t.string "last_name"
+  end
+
+  create_table "books", force: :cascade do |t|
+    t.string "title"
+    t.bigint "author_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "out_of_print", default: false, null: false
+    t.integer "year_published"
+    t.decimal "price", precision: 8, scale: 2
+    t.bigint "supplier_id"
+    t.integer "lock_version", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.index ["author_id"], name: "index_books_on_author_id"
+    t.index ["supplier_id"], name: "index_books_on_supplier_id"
+  end
+
+  create_table "books_orders", id: false, force: :cascade do |t|
+    t.bigint "book_id", null: false
+    t.bigint "order_id", null: false
+    t.index ["book_id", "order_id"], name: "index_books_orders_on_book_id_and_order_id", unique: true
+    t.index ["book_id"], name: "index_books_orders_on_book_id"
+    t.index ["order_id"], name: "index_books_orders_on_order_id"
+  end
+
   create_table "carts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -81,6 +112,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_061000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["commentable_type", "commentable_id"], name: "index_comments_on_commentable"
+  end
+
+  create_table "customers", force: :cascade do |t|
+    t.string "first_name"
+    t.string "last_name"
+    t.string "email"
+    t.integer "visits", default: 0, null: false
+    t.integer "orders_count", default: 0, null: false
+    t.boolean "locked", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "entries", force: :cascade do |t|
@@ -123,6 +165,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_061000) do
     t.integer "pay_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "status"
+    t.bigint "customer_id"
+    t.index ["customer_id"], name: "index_orders_on_customer_id"
   end
 
   create_table "products", force: :cascade do |t|
@@ -133,6 +178,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_061000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "reviews", force: :cascade do |t|
+    t.bigint "book_id", null: false
+    t.bigint "customer_id", null: false
+    t.text "body"
+    t.integer "state", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_reviews_on_book_id"
+    t.index ["customer_id"], name: "index_reviews_on_customer_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -140,6 +196,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_061000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "suppliers", force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "support_requests", force: :cascade do |t|
@@ -171,10 +233,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_061000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "books", "suppliers"
+  add_foreign_key "books_orders", "books"
+  add_foreign_key "books_orders", "orders"
   add_foreign_key "categories", "categories", column: "parent_id"
   add_foreign_key "line_items", "carts"
   add_foreign_key "line_items", "orders"
   add_foreign_key "line_items", "products"
+  add_foreign_key "orders", "customers"
+  add_foreign_key "reviews", "books"
+  add_foreign_key "reviews", "customers"
   add_foreign_key "sessions", "users"
   add_foreign_key "support_requests", "orders"
 end
