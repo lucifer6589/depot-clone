@@ -1,0 +1,13 @@
+<% content_for :title, "Books" %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Books</h1>
+
+  <p class="mb-4">
+    This list is rendered with the explicit collection form:
+    <code>&lt;%= render partial: "books/book", collection: @books, as: :book %&gt;</code>
+  </p>
+
+  <%# Shorthand version: render @books %>
+  <%= render partial: "books/book", collection: @books, as: :book, spacer_template: "books/spacer" %>
+</div>

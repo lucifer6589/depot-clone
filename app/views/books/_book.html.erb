@@ -1,0 +1,19 @@
+<article id="<%= dom_id book %>" class="border rounded p-4 mb-4">
+  <h2 class="font-bold text-xl">
+    <%= link_to book.title, book, class: "hover:underline" %>
+  </h2>
+
+  <p>
+    by <%= render "books/author", author: book.author %>
+  </p>
+
+  <% if local_assigns.fetch(:detailed, false) %>
+    <p>Published: <%= book.year_published %></p>
+    <p>Price: <%= number_to_currency(book.price) %></p>
+    <p>Status: <%= book.status %></p>
+    <p>Supplier: <%= render "books/supplier", supplier: book.supplier %></p>
+  <% end %>
+
+  <h3 class="font-bold mt-3">Reviews</h3>
+  <%= render book.reviews %>
+</article>

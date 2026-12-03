@@ -1,0 +1,5 @@
+<div id="<%= dom_id review %>" class="ml-4 mt-2">
+  <strong><%= render "customers/customer", customer: review.customer %></strong>
+  <span class="text-gray-500">(<%= review.state %>)</span>
+  <p><%= review.body %></p>
+</div>
