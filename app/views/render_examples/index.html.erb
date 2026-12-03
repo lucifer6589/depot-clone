@@ -1,0 +1,56 @@
+<% content_for :title, "Render examples" %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Render examples</h1>
+
+  <p class="mb-4">
+    Each link below runs one small example from the
+    <strong>“Using render”</strong> part of the Rails guide.
+    Open the page, then look at the URL and the browser's Network tab.
+  </p>
+
+  <% if flash[:notice] %>
+    <p class="mb-4 rounded bg-green-100 p-3 text-green-900">
+      <%= flash[:notice] %>
+    </p>
+  <% end %>
+
+  <ul class="list-disc ml-6 space-y-2">
+    <li>
+      <%= link_to "1. Automatic render", render_examples_automatic_render_path, class: "hover:underline" %>
+      <span class="text-gray-600">— Rails chooses the template for you.</span>
+    </li>
+    <li>
+      <%= link_to "2. Render another action's template", render_examples_render_other_template_path, class: "hover:underline" %>
+      <span class="text-gray-600">— reuse a template, but keep the current URL.</span>
+    </li>
+    <li>
+      <%= link_to "3. Render another controller's template", render_examples_render_other_controller_path, class: "hover:underline" %>
+      <span class="text-gray-600">— only the template runs, not the other controller.</span>
+    </li>
+    <li>
+      <%= link_to "4. Render plain text", render_examples_plain_path, class: "hover:underline" %>
+      <span class="text-gray-600">— no HTML layout at all.</span>
+    </li>
+    <li>
+      <%= link_to "5. Render HTML", render_examples_html_path, class: "hover:underline" %>
+      <span class="text-gray-600">— a small HTML snippet inside the layout.</span>
+    </li>
+    <li>
+      <%= link_to "6. Render JSON", render_examples_json_path, class: "hover:underline" %>
+      <span class="text-gray-600">— a JSON response instead of a web page.</span>
+    </li>
+    <li>
+      <%= link_to "7. Render with status 404", render_examples_status_path, class: "hover:underline" %>
+      <span class="text-gray-600">— same body, different HTTP status.</span>
+    </li>
+    <li>
+      <%= link_to "8. Render without layout", render_examples_no_layout_path, class: "hover:underline" %>
+      <span class="text-gray-600">— no header, sidebar, or footer.</span>
+    </li>
+    <li>
+      <%= link_to "9. redirect_to (not render)", render_examples_redirect_example_path, class: "hover:underline" %>
+      <span class="text-gray-600">— the browser makes a brand-new request.</span>
+    </li>
+  </ul>
+</div>

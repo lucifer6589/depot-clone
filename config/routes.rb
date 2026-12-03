@@ -8,6 +8,20 @@ Rails.application.routes.draw do
   resources :books, only: %i[ index show ]
   resources :support_requests, only: %i[index update]
 
+  # Practice pages for the "Using render" section of the
+  # "Layouts and Rendering in Rails" guide. Each URL maps to one small
+  # example action in RenderExamplesController.
+  get "render_examples", to: "render_examples#index", as: :render_examples
+  get "render_examples/automatic_render", to: "render_examples#automatic_render"
+  get "render_examples/render_other_template", to: "render_examples#render_other_template"
+  get "render_examples/render_other_controller", to: "render_examples#render_other_controller"
+  get "render_examples/plain", to: "render_examples#plain"
+  get "render_examples/html", to: "render_examples#html"
+  get "render_examples/json", to: "render_examples#json"
+  get "render_examples/status", to: "render_examples#status"
+  get "render_examples/no_layout", to: "render_examples#no_layout"
+  get "render_examples/redirect_example", to: "render_examples#redirect_example"
+
   scope "(:locale)" do
     resources :orders
     resources :line_items

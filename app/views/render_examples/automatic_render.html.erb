@@ -1,0 +1,17 @@
+<% content_for :title, "Automatic render" %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Automatic render</h1>
+
+  <p class="mb-4"><%= @message %></p>
+
+  <p class="mb-4">
+    This file is
+    <code>app/views/render_examples/automatic_render.html.erb</code>.
+    Rails found it because the controller action has the same name.
+  </p>
+
+  <p>
+    <%= link_to "← Back to render examples", render_examples_path, class: "hover:underline" %>
+  </p>
+</div>
