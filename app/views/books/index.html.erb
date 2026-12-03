@@ -1,13 +1,40 @@
+<%# ============================================================
+    USING PARTIALS (Rails guide, section 3.4)
+
+    A partial is a small reusable view file. Its name starts with an
+    underscore, like _book.html.erb, but you render it WITHOUT the
+    underscore: render "books/book".
+    ============================================================ %>
+
 <% content_for :title, "Books" %>
 
 <div class="w-full">
   <h1 class="font-bold text-4xl mb-4">Books</h1>
 
   <p class="mb-4">
-    This list is rendered with the explicit collection form:
+    This list uses the <strong>explicit collection form</strong>:
     <code>&lt;%= render partial: "books/book", collection: @books, as: :book %&gt;</code>
   </p>
 
-  <%# Shorthand version: render @books %>
+  <%# COLLECTION PARTIAL
+      Rails renders books/_book.html.erb once for every book in @books.
+      - `as: :book` names the local variable inside the partial `book`.
+      - `spacer_template: "books/spacer"` renders books/_spacer.html.erb
+        between each pair of books.
+      - Because this is a collection, the partial also gets `book_counter`
+        (0 for the first book, 1 for the second, and so on). %>
   <%= render partial: "books/book", collection: @books, as: :book, spacer_template: "books/spacer" %>
+
+  <%# SHORTHAND
+      This single line does the same collection rendering:
+        render @books
+      Rails looks at the model name (Book), finds books/_book.html.erb,
+      and passes each item as the `book` local. %>
+  <%#= render @books %>
+
+  <%# EMPTY COLLECTION
+      If @books is empty, rendering the collection returns nil, so you can
+      show a fallback:
+        render(@books) || "There are no books yet." %>
+  <%#= render(@books) || "There are no books yet." %>
 </div>

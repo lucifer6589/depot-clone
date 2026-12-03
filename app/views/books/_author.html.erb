@@ -1,1 +1,4 @@
+<%# SIMPLE PARTIAL
+    Receives the local variable `author` (see the render call in _book).
+    The local name matches the partial name: author -> _author.html.erb. %>
 <span class="font-medium"><%= [ author.first_name, author.last_name ].compact.join(" ") %></span>

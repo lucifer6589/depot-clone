@@ -3,7 +3,18 @@
 <div class="w-full">
   <h1 class="font-bold text-4xl mb-4">Showing book</h1>
 
+  <%# SINGLE PARTIAL WITH LOCALS
+      Render books/_book.html.erb for one book.
+      `locals` passes data into the partial:
+        book:     the book object
+        detailed: true, so the partial also shows the extra fields
+      Inside the partial these become local variables named `book` and
+      `detailed`. %>
   <%= render partial: "books/book", locals: { book: @book, detailed: true } %>
+
+  <%# SHORTHAND
+      render @book would also work. Rails would use books/_book.html.erb
+      and pass the local variable `book`. %>
 
   <p class="mt-6">
     <%= link_to "Back to books", books_path, class: "hover:underline" %>

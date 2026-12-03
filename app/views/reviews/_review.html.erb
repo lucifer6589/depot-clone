@@ -1,5 +1,12 @@
+<%# This partial is rendered by `render book.reviews` in books/_book.html.erb.
+    Each review arrives as the local variable `review`. %>
 <div id="<%= dom_id review %>" class="ml-4 mt-2">
-  <strong><%= render "customers/customer", customer: review.customer %></strong>
+  <%# SHORTHAND FOR ONE OBJECT
+      review.customer is a Customer object, so Rails renders
+      customers/_customer.html.erb and passes it as the `customer` local.
+      The longer form is:
+        render "customers/customer", customer: review.customer %>
+  <strong><%= render review.customer %></strong>
   <span class="text-gray-500">(<%= review.state %>)</span>
   <p><%= review.body %></p>
 </div>

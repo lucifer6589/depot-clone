@@ -1,19 +1,57 @@
+<%# PARTIAL
+    The file name starts with `_`, but it is rendered as "books/book"
+    (without the underscore).
+
+    Locals we expect:
+      book         - required; the book to display
+      detailed     - optional; true on the show page
+      book_counter - only present when rendered as a collection
+
+    `local_assigns` is a hash of the locals that were actually passed.
+    It lets us use an optional local safely. %>
 <article id="<%= dom_id book %>" class="border rounded p-4 mb-4">
   <h2 class="font-bold text-xl">
     <%= link_to book.title, book, class: "hover:underline" %>
+
+    <%# COUNTER VARIABLE
+        When this partial is rendered as a collection, Rails gives us
+        book_counter: 0 for the first book, 1 for the second, and so on.
+        We guard it with local_assigns because it does not exist when the
+        partial is rendered alone (for example, on the show page). %>
+    <% if local_assigns[:book_counter] %>
+      <span class="text-sm font-normal text-gray-500">
+        (#<%= book_counter + 1 %>)
+      </span>
+    <% end %>
   </h2>
 
   <p>
+    <%# NESTED PARTIAL
+        Render books/_author.html.erb and pass the local `author`.
+        The partial can use the variable `author` because that is the name
+        we gave it. %>
     by <%= render "books/author", author: book.author %>
   </p>
 
+  <%# OPTIONAL CONTENT
+      Only the show page passes detailed: true. On the index page,
+      local_assigns.fetch(:detailed, false) returns false, so this block
+      is skipped. %>
   <% if local_assigns.fetch(:detailed, false) %>
     <p>Published: <%= book.year_published %></p>
     <p>Price: <%= number_to_currency(book.price) %></p>
     <p>Status: <%= book.status %></p>
-    <p>Supplier: <%= render "books/supplier", supplier: book.supplier %></p>
+    <p>
+      <%# Another nested partial: books/_supplier.html.erb gets `supplier`. %>
+      Supplier: <%= render "books/supplier", supplier: book.supplier %>
+    </p>
   <% end %>
 
   <h3 class="font-bold mt-3">Reviews</h3>
+
+  <%# COLLECTION SHORTHAND
+      book.reviews is a collection of Review objects.
+      Rails finds reviews/_review.html.erb and renders it once per review,
+      passing each one as the `review` local. %>
   <%= render book.reviews %>
 </article>
