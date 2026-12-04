@@ -22,6 +22,9 @@ Rails.application.routes.draw do
   get "render_examples/no_layout", to: "render_examples#no_layout"
   get "render_examples/redirect_example", to: "render_examples#redirect_example"
 
+  # Practice page for the "Assets" section of the Action View Helpers guide.
+  get "asset_examples", to: "asset_examples#index", as: :asset_examples
+
   scope "(:locale)" do
     resources :orders
     resources :line_items

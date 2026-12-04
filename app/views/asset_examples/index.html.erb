@@ -1,0 +1,183 @@
+<% content_for :title, "Asset examples" %>
+
+<%# The layout has a `yield :head` slot inside the head section, so these
+    real link tags are written into the page head, not the body. %>
+<% content_for :head do %>
+  <%= favicon_link_tag "/icon.svg", type: "image/svg+xml" %>
+  <%= auto_discovery_link_tag :rss, books_path(format: :rss), title: "Books RSS" %>
+  <%= preload_link_tag "application.css" %>
+<% end %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Asset examples</h1>
+
+  <p class="mb-6">
+    Asset helpers do one job: they write the correct URL into HTML for you.
+    Below, each example shows the helper call <strong>and</strong> the HTML
+    that Rails generates.
+  </p>
+
+  <%# Asset tag helpers return html_safe strings. The `h` helper leaves
+      html_safe strings alone, so we wrap them in String.new first. That makes
+      a plain string, which `h` will escape for display in the code blocks. %>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">1. Images from app/assets/images</h2>
+
+  <p class="mb-4">
+    Put images in <code>app/assets/images</code>. Then use the file name
+    without the folder:
+  </p>
+
+  <div class="flex gap-6 items-center mb-4">
+    <%= image_tag "rails.png", alt: "Rails logo", size: "64x64" %>
+    <%= image_tag "logo.svg", alt: "App logo", class: "h-16" %>
+  </div>
+
+  <p class="mb-2">Generated HTML:</p>
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(image_tag("rails.png", alt: "Rails logo", size: "64x64")) %></code></pre>
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(image_tag("logo.svg", alt: "App logo", class: "h-16")) %></code></pre>
+
+  <p class="mb-6">
+    Notice the extra hash in the file name:
+    <code>rails-b6c9cf75.png</code>. That is a <strong>fingerprint</strong>.
+    If the image changes, the hash changes, so browsers do not keep using an
+    old cached copy.
+  </p>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">2. Images from public/</h2>
+
+  <p class="mb-4">
+    A path that starts with <code>/</code> means “public folder”.
+    These files are served as-is, with no fingerprint.
+  </p>
+
+  <div class="mb-4">
+    <%= image_tag "/icon.svg", alt: "Public icon", size: "32x32" %>
+  </div>
+
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-6"><code><%= h String.new(image_tag("/icon.svg", alt: "Public icon", size: "32x32")) %></code></pre>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">3. Just the URL: asset_path</h2>
+
+  <p class="mb-4">
+    Sometimes you need the URL, not an HTML tag. Use
+    <code>asset_path</code> or the specific path helper.
+  </p>
+
+  <ul class="list-disc ml-6 space-y-2 mb-6">
+    <li>
+      <code>asset_path("logo.svg")</code>
+      → <code><%= asset_path("logo.svg") %></code>
+    </li>
+    <li>
+      <code>image_path("rails.png")</code>
+      → <code><%= image_path("rails.png") %></code>
+    </li>
+    <li>
+      <code>asset_path("/icon.svg")</code>
+      → <code><%= asset_path("/icon.svg") %></code>
+    </li>
+    <li>
+      <code>stylesheet_path("application")</code>
+      → <code><%= stylesheet_path("application") %></code>
+    </li>
+    <li>
+      <code>javascript_path("application")</code>
+      → <code><%= javascript_path("application") %></code>
+    </li>
+  </ul>
+
+  <p class="mb-6">
+    Rule of thumb: use <code>image_tag</code> when you want an
+    <code>&lt;img&gt;</code> tag. Use <code>asset_path</code> when you only
+    need the URL, for example in CSS or a data attribute.
+  </p>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">4. Stylesheets</h2>
+
+  <p class="mb-4">
+    The application layout uses <code>stylesheet_link_tag :app</code>.
+    In Propshaft, <code>:app</code> is a shortcut for “all CSS under
+    <code>app/assets</code>”.
+  </p>
+
+  <p class="mb-2">One stylesheet by name:</p>
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(stylesheet_link_tag("application")) %></code></pre>
+
+  <p class="mb-2">All app stylesheets with the <code>:app</code> shortcut:</p>
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-6"><code><%= h String.new(stylesheet_link_tag(:app)) %></code></pre>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">5. JavaScript: importmap vs javascript_include_tag</h2>
+
+  <p class="mb-4">
+    This app uses <code>javascript_importmap_tags</code> in the layout.
+    Importmap loads modern ES modules from <code>app/javascript</code>.
+  </p>
+
+  <p class="mb-2">
+    <code>javascript_include_tag</code> is the older-style helper for a
+    classic <code>&lt;script&gt;</code> file. It generates HTML like this:
+  </p>
+
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(javascript_include_tag("application", defer: true)) %></code></pre>
+
+  <p class="mb-6">
+    We show the tag here but do not add it to the page, because the layout
+    already loads the JavaScript through importmap.
+  </p>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">6. picture, audio, and video</h2>
+
+  <p class="mb-4">
+    <code>picture_tag</code> gives the browser different image formats.
+    The browser picks the first one it supports.
+  </p>
+
+  <div class="mb-4">
+    <%= picture_tag("logo.svg", "rails.png") %>
+  </div>
+
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(picture_tag("logo.svg", "rails.png")) %></code></pre>
+
+  <p class="mb-4">
+    For audio and video, a leading <code>/</code> means the file lives in
+    <code>public/audios</code> or <code>public/videos</code>. These example
+    files are not included in this app, so we only show the generated HTML.
+  </p>
+
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(audio_tag("/audios/sound.mp3", controls: true)) %></code></pre>
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-6"><code><%= h String.new(video_tag("/videos/trailer.mp4", controls: true, width: 320)) %></code></pre>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">7. Links for the page head</h2>
+
+  <p class="mb-4">
+    These tags belong in <code>&lt;head&gt;</code>. The layout yields the
+    <code>:head</code> slot, so the real tags above are already in the page
+    head. Here is the HTML they generate:
+  </p>
+
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(favicon_link_tag("/icon.svg", type: "image/svg+xml")) %></code></pre>
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-4"><code><%= h String.new(auto_discovery_link_tag(:rss, books_path(format: :rss), title: "Books RSS")) %></code></pre>
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-6"><code><%= h String.new(preload_link_tag("application.css")) %></code></pre>
+
+  <h2 class="font-bold text-2xl mt-8 mb-2">8. The whole idea</h2>
+
+  <pre class="bg-gray-100 p-3 rounded overflow-x-auto text-sm mb-6"><code>app/assets/images/rails.png
+        │
+        │  image_tag "rails.png"
+        ▼
+/assets/rails-b6c9cf75.png
+        │
+        ▼
+&lt;img src="/assets/rails-b6c9cf75.png" /&gt;</code></pre>
+
+  <ul class="list-disc ml-6 space-y-2 mb-6">
+    <li>You name the asset; Rails finds it.</li>
+    <li>Rails builds the public URL, including the fingerprint.</li>
+    <li>The helper writes that URL into the HTML for you.</li>
+    <li>When the file changes, the fingerprint changes.</li>
+    <li>In production, a CDN can serve the same URLs by setting <code>config.asset_host</code>.</li>
+  </ul>
+</div>
+
+
