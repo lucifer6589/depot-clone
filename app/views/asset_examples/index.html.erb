@@ -180,4 +180,13 @@
   </ul>
 </div>
 
-
+<%= form_with do |form| %>
+  <%= form.select :city, {
+    "Europe" => [["Berlin", "BE"], ["Madrid", "MD"]],
+    "North America" => [["Chicago", "CHI"]]
+  }, selected: "CHI" %>
+  <%= form.time_zone_select :time_zone %>
+  <%#= country_select :person, :country_code %>
+  <%= form.time_select :starts_at %><br>
+  <%= form.datetime_select :starts_at %>
+<% end %>

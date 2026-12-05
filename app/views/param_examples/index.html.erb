@@ -1,0 +1,276 @@
+<% content_for :title, "Params naming examples" %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Arrays and hashes in params</h1>
+
+  <p class="mb-4">
+    This page practices section <strong>8. Form Input Naming Conventions and
+    params Hash</strong>. Submit any form below and look at the result box.
+    The shape is created entirely by the <code>name="..."</code> attributes.
+  </p>
+
+  <div class="mb-8 rounded border border-blue-300 bg-blue-50 p-4">
+    <h2 class="font-bold text-xl mb-2">The one rule to remember</h2>
+    <p>
+      <code>name="person[name]"</code> creates a hash key:
+      <code>params[:person][:name]</code>.
+    </p>
+    <p>
+      <code>name="person[phone_number][]"</code> creates an array:
+      <code>params[:person][:phone_number]</code>.
+    </p>
+    <p>
+      More brackets mean deeper nesting. Rails does not need a special form
+      type; it only looks at the input names.
+    </p>
+  </div>
+
+  <% if @request_params %>
+    <section class="mb-10 rounded border-2 border-green-500 bg-green-50 p-4">
+      <h2 class="font-bold text-2xl mb-2">
+        Result from: <%= @example.presence || "a form" %>
+      </h2>
+
+      <p class="mb-2">This is what Rails received from the form body:</p>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code><%= JSON.pretty_generate(@request_params) %></code></pre>
+
+      <p class="mt-4 mb-2">The same data as Ruby hashes and arrays:</p>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>params[:person]
+# => <%= @request_params["person"].inspect %></code></pre>
+
+      <p class="mt-3 text-sm text-gray-700">
+        Open the browser's developer tools before submitting to see the actual
+        <code>name</code> attribute on each input.
+      </p>
+    </section>
+  <% end %>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <!-- 1. HASH AND NESTED HASH -->
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">1. Hash + nested hash</h2>
+
+      <p class="mb-3">
+        <code>person[name]</code> makes a hash. More brackets make a nested
+        hash: <code>person[address][city]</code>.
+      </p>
+
+      <pre class="mb-3 overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>name="person[name]"
+name="person[address][city]"</code></pre>
+
+      <%= form_with url: param_examples_path, method: :post, class: "space-y-3" do |form| %>
+        <%= hidden_field_tag :example, "hash + nested hash" %>
+
+        <div>
+          <%= form.label "person[name]", "Name" %>
+          <%= form.text_field "person[name]", value: "Ada",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <div>
+          <%= form.label "person[address][city]", "City" %>
+          <%= form.text_field "person[address][city]", value: "Paris",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <%= form.submit "Submit hash form",
+          class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Expected shape:
+        <code>{ person: { name: "Ada", address: { city: "Paris" } } }</code>
+      </p>
+    </section>
+
+    <!-- 2. ARRAY -->
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">2. Array: empty brackets []</h2>
+
+      <p class="mb-3">
+        Repeated names ending in <code>[]</code> are collected into an array.
+        Without the <code>[]</code>, only the last duplicate value survives.
+      </p>
+
+      <pre class="mb-3 overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>name="person[phone_number][]"
+name="person[phone_number][]"
+name="person[phone_number][]"</code></pre>
+
+      <%= form_with url: param_examples_path, method: :post, class: "space-y-3" do |form| %>
+        <%= hidden_field_tag :example, "array" %>
+
+        <% [ "555-0123", "555-0124", "555-0125" ].each_with_index do |phone, index| %>
+          <div>
+            <%= form.label "person[phone_number][]", "Phone #{index + 1}",
+              for: "person_phone_number_#{index + 1}" %>
+            <%= form.text_field "person[phone_number][]", value: phone,
+              id: "person_phone_number_#{index + 1}",
+              class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+          </div>
+        <% end %>
+
+        <%= form.submit "Submit array form",
+          class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Expected shape:
+        <code>{ person: { phone_number: ["555-0123", "555-0124", "555-0125"] } }</code>
+      </p>
+    </section>
+
+    <!-- 3. ARRAY OF HASHES -->
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">3. Array of hashes</h2>
+
+      <p class="mb-3">
+        <code>addresses[][city]</code> means “append a hash to the addresses
+        array.” Repeating the whole group creates one hash per address.
+      </p>
+
+      <pre class="mb-3 overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>name="person[addresses][][line1]"
+name="person[addresses][][line2]"
+name="person[addresses][][city]"
+name="person[addresses][][line1]"
+name="person[addresses][][line2]"
+name="person[addresses][][city]"</code></pre>
+
+      <%= form_with url: param_examples_path, method: :post, class: "space-y-4" do |form| %>
+        <%= hidden_field_tag :example, "array of hashes" %>
+
+        <% [
+          [ "1000 Fifth Avenue", "", "New York" ],
+          [ "Calle de Ruiz de Alarcón", "", "Madrid" ]
+        ].each_with_index do |(line1, line2, city), index| %>
+          <fieldset class="rounded border border-gray-200 p-3">
+            <legend class="px-1 font-medium">Address <%= index + 1 %></legend>
+
+            <%= form.text_field "person[addresses][][line1]", value: line1,
+              placeholder: "Line 1", id: "person_addresses_#{index}_line1",
+              class: "block w-full rounded border border-gray-400 px-3 py-2 mt-2" %>
+
+            <%= form.text_field "person[addresses][][line2]", value: line2,
+              placeholder: "Line 2", id: "person_addresses_#{index}_line2",
+              class: "block w-full rounded border border-gray-400 px-3 py-2 mt-2" %>
+
+            <%= form.text_field "person[addresses][][city]", value: city,
+              placeholder: "City", id: "person_addresses_#{index}_city",
+              class: "block w-full rounded border border-gray-400 px-3 py-2 mt-2" %>
+          </fieldset>
+        <% end %>
+
+        <%= form.submit "Submit address array",
+          class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Expected shape:
+        <code>{ person: { addresses: [ { line1: "...", city: "New York" }, { line1: "...", city: "Madrid" } ] } }</code>
+      </p>
+    </section>
+
+    <!-- 4. HASH WITH INDEX -->
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">4. Hash with an index</h2>
+
+      <p class="mb-3">
+        Put a real key inside the brackets instead of leaving them empty:
+        <code>addresses[23][city]</code>. This creates a hash keyed by
+        <code>"23"</code>, not an array. The guide uses database IDs for this.
+      </p>
+
+      <pre class="mb-3 overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>name="person[addresses][23][city]"
+name="person[addresses][45][city]"</code></pre>
+
+      <%= form_with url: param_examples_path, method: :post, class: "space-y-3" do |form| %>
+        <%= hidden_field_tag :example, "hash with index" %>
+
+        <div>
+          <%= form.label "person[addresses][23][city]", "Address 23 city" %>
+          <%= form.text_field "person[addresses][23][city]", value: "Paris",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <div>
+          <%= form.label "person[addresses][45][city]", "Address 45 city" %>
+          <%= form.text_field "person[addresses][45][city]", value: "London",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <%= form.submit "Submit indexed form",
+          class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Expected shape:
+        <code>{ person: { addresses: { "23" => { city: "Paris" }, "45" => { city: "London" } } } }</code>
+      </p>
+    </section>
+
+    <!-- 5. DUPLICATE NAMES WITHOUT [] -->
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">5. Contrast: duplicate names without []</h2>
+
+      <p class="mb-3">
+        Two inputs with the same plain name do not build an array. The last
+        value wins. Add <code>[]</code> to keep both values instead.
+      </p>
+
+      <pre class="mb-3 overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>name="person[phone_number]"
+name="person[phone_number]"</code></pre>
+
+      <%= form_with url: param_examples_path, method: :post, class: "space-y-3" do |form| %>
+        <%= hidden_field_tag :example, "duplicate names without []" %>
+
+        <div>
+          <%= form.label "person[phone_number]", "First phone",
+            for: "person_phone_number_first" %>
+          <%= form.text_field "person[phone_number]", value: "555-1111",
+            id: "person_phone_number_first",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <div>
+          <%= form.label "person[phone_number]", "Second phone",
+            for: "person_phone_number_second" %>
+          <%= form.text_field "person[phone_number]", value: "555-2222",
+            id: "person_phone_number_second",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <%= form.submit "Submit duplicate-name form",
+          class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Expected shape:
+        <code>{ person: { phone_number: "555-2222" } }</code> — only the last
+        value survives.
+      </p>
+    </section>
+  </div>
+
+  <section class="mt-10 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">How the guide gets the indexed hash</h2>
+
+    <p class="mb-3">
+      The guide uses <code>fields_for</code> with the <code>index:</code>
+      option. The index becomes the key inside the hash:
+    </p>
+
+    <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;%= person_form.fields_for address, index: address.id do |address_form| %&gt;
+  &lt;%= address_form.text_field :city %&gt;
+&lt;% end %&gt;
+
+&lt;!-- for address.id = 23, Rails generates: --&gt;
+&lt;input name="person[address][23][city]"&gt;</code></pre>
+
+    <p class="mt-3 text-sm text-gray-600">
+      In this practice app we wrote the names directly so the connection
+      between the bracket notation and the resulting params hash is easy to
+      see.
+    </p>
+  </section>
+</div>

@@ -31,6 +31,11 @@ Rails.application.routes.draw do
   get "form_examples", to: "form_examples#index", as: :form_examples
   resources :cars, controller: "form_examples", only: %i[ create edit update destroy ]
 
+  # Practice page for the "Form Input Naming Conventions and params Hash"
+  # section of the Form Helpers guide.
+  get "param_examples", to: "param_examples#index", as: :param_examples
+  post "param_examples", to: "param_examples#submit"
+
   scope "(:locale)" do
     resources :orders
     resources :line_items
