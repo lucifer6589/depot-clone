@@ -1,0 +1,73 @@
+<%# ============================================================
+    FORM WITH A MODEL OBJECT
+
+    `form_with model: car` binds this form to one Car object.
+    Rails uses that object to work out the URL, HTTP method, field
+    names, and submit button text.
+
+    For a new car:
+      action="/cars"       method="post"
+      input name="car[color]"
+
+    For a saved car:
+      action="/cars/4"     method="post" + hidden _method="patch"
+      input name="car[color]" (already filled with the saved value)
+
+    The `car` variable is a local passed in by the view that renders
+    this partial: render "form", car: @car
+    ============================================================ %>
+
+<%= form_with(model: car, class: "contents") do |form| %>
+  <%# The same error block you have seen in the scaffold forms. %>
+  <% if car.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(car.errors.count, "error") %> prohibited this car from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% car.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%# `form.label :color` creates a <label for="car_color">. %>
+    <%= form.label :color %>
+    <%# `form.text_field :color` creates:
+          <input type="text" name="car[color]" id="car_color">
+        The name is scoped with car[...], so the submitted value becomes
+        params[:car][:color]. %>
+    <%= form.text_field :color,
+      class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :price %>
+    <%# number_field is still an ordinary text input, but the browser shows
+        number-friendly controls and prevents non-numeric input. %>
+    <%= form.number_field :price,
+      step: "0.01",
+      class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <%# Rails chooses "Create Car" for a new record and "Update Car" for a
+        saved record automatically. You do not need to write an if/else here. %>
+    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-green-200 hover:bg-green-300 text-black inline-block font-medium cursor-pointer" %>
+
+    <% if car.persisted? %>
+      <%# 2.4 Forms with PATCH, PUT, or DELETE
+
+          HTML forms can only submit GET or POST. Rails adds a hidden
+          _method field to pretend the request used PATCH, PUT, or DELETE.
+
+          This button overrides the form's normal PATCH method for just this
+          click. Rails turns it into a POST with _method="delete". %>
+      <%= form.button "Delete",
+        formmethod: :delete,
+        data: { turbo_confirm: "Delete Car ##{car.id}?" },
+        class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-red-100 hover:bg-red-200 text-red-800 inline-block font-medium cursor-pointer" %>
+    <% end %>
+  </div>
+<% end %>

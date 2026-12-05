@@ -1,0 +1,37 @@
+<% content_for :title, "Edit car" %>
+
+<div class="w-full max-w-2xl">
+  <h1 class="font-bold text-4xl mb-4">Editing Car #<%= @car.id %></h1>
+
+  <p class="mb-4">
+    This object came from the database, so <code>@car.persisted?</code> is
+    <code>true</code>. When <code>form_with model: @car</code> sees that, it:
+  </p>
+
+  <ul class="list-disc ml-6 mb-4 space-y-1">
+    <li>uses the URL <code>/cars/<%= @car.id %></code>;</li>
+    <li>adds a hidden <code>_method="patch"</code> input;</li>
+    <li>fills the inputs with the saved values;</li>
+    <li>changes the submit button text to “Update Car”.</li>
+  </ul>
+
+  <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 rounded border border-gray-300 p-4 text-sm mb-6">
+    <dt class="font-medium">car.persisted?</dt>
+    <dd><code><%= @car.persisted? %></code></dd>
+
+    <dt class="font-medium">record id</dt>
+    <dd><code><%= @car.id %></code></dd>
+
+    <dt class="font-medium">form action</dt>
+    <dd><code><%= car_path(@car) %></code></dd>
+
+    <dt class="font-medium">real HTTP method</dt>
+    <dd><code>POST</code> with <code>_method=patch</code></dd>
+  </dl>
+
+  <%= render "form", car: @car %>
+
+  <div class="mt-6">
+    <%= link_to "Back to form examples", form_examples_path, class: "text-blue-700 hover:underline" %>
+  </div>
+</div>

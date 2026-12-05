@@ -25,6 +25,12 @@ Rails.application.routes.draw do
   # Practice page for the "Assets" section of the Action View Helpers guide.
   get "asset_examples", to: "asset_examples#index", as: :asset_examples
 
+  # Practice page for the "Creating Forms with Model Objects" section of the
+  # Form Helpers guide. The page lives at /form_examples, but form_with uses
+  # the Car model name to submit to /cars.
+  get "form_examples", to: "form_examples#index", as: :form_examples
+  resources :cars, controller: "form_examples", only: %i[ create edit update destroy ]
+
   scope "(:locale)" do
     resources :orders
     resources :line_items
