@@ -1,0 +1,77 @@
+<%# ============================================================
+    NESTED FORM PARTIAL
+
+    `form.fields_for :children` renders one set of fields for every
+    Category in category.children.
+
+    The generated input names are what makes the nested params work:
+      category[children_attributes][0][name]
+      category[children_attributes][0][id]     (only for saved children)
+      category[children_attributes][0][_destroy]
+
+    This partial is used by both the new form and the edit form.
+    ============================================================ %>
+
+<%= form_with(model: category, class: "contents") do |form| %>
+  <% if category.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(category.errors.count, "error") %> prohibited this category from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% category.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :name, "Parent category name" %>
+    <%= form.text_field :name,
+      placeholder: "For example: Programming",
+      class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+  </div>
+
+  <fieldset class="my-5">
+    <legend class="font-bold text-xl mb-2">Child categories</legend>
+
+    <p class="mb-3 text-sm text-gray-600">
+      Blank rows are ignored by <code>reject_if: :all_blank</code>. Saved rows
+      show an extra “Remove” checkbox.
+    </p>
+
+    <div class="space-y-4">
+      <%= form.fields_for :children do |child_form| %>
+        <div class="rounded border border-gray-300 p-3">
+          <p class="mb-2 text-sm font-medium">
+            <% if child_form.object.persisted? %>
+              Saved child #<%= child_form.object.id %>
+            <% else %>
+              New child
+            <% end %>
+          </p>
+
+          <%# fields_for automatically adds a hidden id input for a saved
+              child. Rails uses that id to update the existing row. %>
+          <div class="flex flex-wrap items-center gap-3">
+            <%= child_form.label :name, "Child name" %>
+            <%= child_form.text_field :name,
+              placeholder: "For example: Ruby",
+              class: "rounded border border-gray-400 px-3 py-2" %>
+
+            <% if child_form.object.persisted? %>
+              <label class="inline-flex items-center gap-2 text-sm text-red-800">
+                <%= child_form.checkbox :_destroy %>
+                Remove this child
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div>
+    <%= form.submit class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+  </div>
+<% end %>

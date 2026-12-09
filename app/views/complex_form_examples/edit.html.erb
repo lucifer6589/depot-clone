@@ -1,0 +1,57 @@
+<% content_for :title, "Edit complex form" %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Editing nested form: <%= @category.name %></h1>
+
+  <p class="mb-4">
+    This category is already saved. The saved children now carry hidden
+    <code>id</code> inputs, so Rails knows whether to update them. The two
+    blank rows at the bottom are new children.
+  </p>
+
+  <% if notice.present? %>
+    <p class="mb-4 rounded bg-green-100 p-3 text-green-900"><%= notice %></p>
+  <% end %>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <div>
+      <h2 class="font-bold text-2xl mb-2">Removal code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;% if child_form.object.persisted? %&gt;
+  &lt;%= child_form.checkbox :_destroy %&gt;
+  Remove this child
+&lt;% end %&gt;</code></pre>
+
+      <p class="mt-3 mb-4 text-sm text-gray-600">
+        Submitting <code>_destroy=1</code> deletes that child. A blank new row
+        is simply ignored.
+      </p>
+
+      <h2 class="font-bold text-2xl mb-2">Current saved children</h2>
+
+      <% saved_children = @category.children.reject(&:new_record?) %>
+      <% if saved_children.any? %>
+        <ul class="list-disc ml-6 space-y-1">
+          <% saved_children.each do |child| %>
+            <li>
+              #<%= child.id %> — <strong><%= child.name %></strong>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-gray-600">No saved children.</p>
+      <% end %>
+
+      <p class="mt-4">
+        <%= link_to "Back to code + new form", complex_form_examples_path,
+          class: "text-blue-700 hover:underline" %>
+      </p>
+    </div>
+
+    <div>
+      <h2 class="font-bold text-2xl mb-2">Live edit form</h2>
+
+      <%= render "form", category: @category %>
+    </div>
+  </div>
+</div>

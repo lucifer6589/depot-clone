@@ -1,0 +1,163 @@
+<% content_for :title, "Complex form examples" %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Building complex forms</h1>
+
+  <p class="mb-4">
+    This page practices section <strong>9. Building Complex Forms</strong>.
+    The left side shows the code; the right side runs that same code. We are
+    creating a <code>Category</code> and several child <code>Category</code>
+    records in one form.
+  </p>
+
+  <% if notice.present? %>
+    <p class="mb-4 rounded bg-green-100 p-3 text-green-900"><%= notice %></p>
+  <% end %>
+
+  <!-- MODEL -->
+  <section class="mb-10 grid gap-6 lg:grid-cols-2">
+    <div>
+      <h2 class="font-bold text-2xl mb-2">1. Model code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code># app/models/category.rb
+class Category &lt; ApplicationRecord
+  has_many :children,
+    class_name: "Category",
+    foreign_key: "parent_id",
+    dependent: :destroy,
+    inverse_of: :parent
+
+  accepts_nested_attributes_for :children,
+    allow_destroy: true,
+    reject_if: :all_blank
+
+  validates :name, presence: true
+end</code></pre>
+    </div>
+
+    <div class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">What those lines do</h2>
+
+      <ul class="list-disc ml-6 space-y-2">
+        <li>
+          <code>accepts_nested_attributes_for :children</code> creates a
+          <code>children_attributes=</code> method on the parent.
+        </li>
+        <li>
+          <code>allow_destroy: true</code> makes the <code>_destroy</code>
+          checkbox work.
+        </li>
+        <li>
+          <code>reject_if: :all_blank</code> ignores child rows where every
+          field is empty.
+        </li>
+        <li>
+          <code>inverse_of</code> tells Rails that the parent and child objects
+          point at each other in memory. It is useful when both sides of the
+          association are loaded.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- VIEW -->
+  <section class="mb-10 grid gap-6 lg:grid-cols-2">
+    <div>
+      <h2 class="font-bold text-2xl mb-2">2. View code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;%= form_with model: category do |form| %&gt;
+  &lt;%= form.label :name %&gt;
+  &lt;%= form.text_field :name %&gt;
+
+  &lt;%= form.fields_for :children do |child_form| %&gt;
+    &lt;%= child_form.label :name %&gt;
+    &lt;%= child_form.text_field :name %&gt;
+
+    &lt;% if child_form.object.persisted? %&gt;
+      &lt;%= child_form.checkbox :_destroy %&gt;
+      Remove this child
+    &lt;% end %&gt;
+  &lt;% end %&gt;
+
+  &lt;%= form.submit %&gt;
+&lt;% end %&gt;</code></pre>
+
+      <p class="mt-3 text-sm text-gray-600">
+        The actual partial also has error messages and styling. The important
+        part is <code>form.fields_for :children</code>.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="font-bold text-2xl mb-2">3. Live new form</h2>
+
+      <%= render "form", category: @category %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Submit it, then inspect the edit form. The saved children will also
+        have hidden <code>id</code> inputs and remove checkboxes.
+      </p>
+    </div>
+  </section>
+
+  <!-- CONTROLLER -->
+  <section class="mb-10 grid gap-6 lg:grid-cols-2">
+    <div>
+      <h2 class="font-bold text-2xl mb-2">4. Controller code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code># Show some child fields even when there are no saved children
+3.times { @category.children.build }
+
+# Permit the parent and the nested child attributes
+params.expect(category: [
+  :name,
+  children_attributes: [[ :id, :name, :_destroy ]]
+])</code></pre>
+    </div>
+
+    <div class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">Nested params shape</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>{
+  "category" =&gt; {
+    "name" =&gt; "Programming",
+    "children_attributes" =&gt; {
+      "0" =&gt; { "name" =&gt; "Ruby" },
+      "1" =&gt; { "name" =&gt; "Rails" },
+      "2" =&gt; { "name" =&gt; "" }
+    }
+  }
+}</code></pre>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Row <code>"2"</code> is blank, so <code>reject_if: :all_blank</code>
+        prevents Rails from creating it. The keys <code>"0"</code>,
+        <code>"1"</code>, etc. only need to be different strings.
+      </p>
+    </div>
+  </section>
+
+  <!-- PRACTICE RECORDS -->
+  <section class="rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">Your practice categories</h2>
+
+    <% if @categories.any? %>
+      <ul class="space-y-2">
+        <% @categories.each do |category| %>
+          <li class="flex flex-wrap items-center gap-3 rounded border border-gray-200 p-3">
+            <span>
+              <strong><%= category.name %></strong>
+              — <%= pluralize(category.children.count, "child category") %>
+            </span>
+            <%= link_to "Edit nested form", edit_category_path(category),
+              class: "text-blue-700 hover:underline" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-600">
+        You have not created a practice category yet. Submit the form above.
+      </p>
+    <% end %>
+  </section>
+</div>

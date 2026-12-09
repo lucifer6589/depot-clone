@@ -36,6 +36,12 @@ Rails.application.routes.draw do
   get "param_examples", to: "param_examples#index", as: :param_examples
   post "param_examples", to: "param_examples#submit"
 
+  # Practice page for the "Building Complex Forms" section of the Form Helpers
+  # guide. The page lives at /complex_form_examples, and the nested form uses
+  # Category routes.
+  get "complex_form_examples", to: "complex_form_examples#index", as: :complex_form_examples
+  resources :categories, controller: "complex_form_examples", only: %i[ create edit update ]
+
   scope "(:locale)" do
     resources :orders
     resources :line_items
