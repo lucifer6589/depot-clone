@@ -1,0 +1,61 @@
+<% content_for :title, "Turbo Drive second page" %>
+
+<div class="w-full" data-controller="turbo-drive">
+  <h1 class="font-bold text-4xl mb-4">Second Turbo Drive page</h1>
+
+  <p class="mb-4">
+    You reached this page from the Turbo Drive playground. Look at the
+    counter: if it is greater than 1, Turbo swapped the body without a full
+    browser reload.
+  </p>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">Live proof</h2>
+
+      <p class="text-5xl font-bold text-green-700 mb-2">
+        <span data-turbo-drive-target="count">...</span>
+      </p>
+
+      <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
+        <dt class="font-medium">Server rendered at</dt>
+        <dd><code><%= @server_time.strftime("%H:%M:%S.%L") %></code></dd>
+
+        <dt class="font-medium">Current URL</dt>
+        <dd><code><%= request.path %></code></dd>
+      </dl>
+
+      <p class="mt-4 text-sm text-gray-600">
+        The server rendered this page from scratch. The JavaScript counter did
+        not restart, because Turbo kept the same JavaScript window alive.
+      </p>
+    </section>
+
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">Turbo event log</h2>
+      <ul class="list-disc ml-6 space-y-1 text-sm" data-turbo-drive-target="events">
+        <li class="text-gray-500">No Turbo events yet.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">Go back</h2>
+
+    <div class="flex flex-wrap gap-3">
+      <%= link_to "Back with Turbo Drive",
+        turbo_examples_path,
+        class: "rounded bg-green-200 px-3 py-2 font-medium hover:bg-green-300" %>
+
+      <%= link_to "Back with a full reload",
+        turbo_examples_path,
+        data: { turbo: false },
+        class: "rounded bg-red-100 px-3 py-2 font-medium hover:bg-red-200" %>
+    </div>
+
+    <p class="mt-3 text-sm text-gray-600">
+      The first link should keep the counter alive. The second link resets the
+      counter because the browser reloads the whole page.
+    </p>
+  </section>
+</div>

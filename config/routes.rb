@@ -42,6 +42,11 @@ Rails.application.routes.draw do
   get "complex_form_examples", to: "complex_form_examples#index", as: :complex_form_examples
   resources :categories, controller: "complex_form_examples", only: %i[ create edit update ]
 
+  # Practice pages for seeing Turbo Drive navigation and form submissions.
+  get "turbo_examples", to: "turbo_examples#index", as: :turbo_examples
+  get "turbo_examples/second", to: "turbo_examples#second", as: :turbo_examples_second
+  post "turbo_examples", to: "turbo_examples#create"
+
   scope "(:locale)" do
     resources :orders
     resources :line_items

@@ -1,0 +1,191 @@
+<% content_for :title, "Turbo Drive examples" %>
+
+<div class="w-full" data-controller="turbo-drive">
+  <h1 class="font-bold text-4xl mb-4">Turbo Drive: links, forms, and page swaps</h1>
+
+  <p class="mb-4">
+    Turbo Drive intercepts same-origin link clicks and form submissions,
+    fetches the next HTML page with JavaScript, and replaces the
+    <code>&lt;body&gt;</code> without a full browser reload. The URL still
+    changes, and the back/forward buttons still work.
+  </p>
+
+  <% if notice.present? %>
+    <p class="mb-4 rounded bg-green-100 p-3 text-green-900"><%= notice %></p>
+  <% end %>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">Live proof</h2>
+
+      <p class="mb-2">
+        This counter lives in <code>window</code>. A Turbo visit keeps it
+        alive; a full reload resets it.
+      </p>
+
+      <p class="text-5xl font-bold text-green-700 mb-2">
+        <span data-turbo-drive-target="count">...</span>
+      </p>
+
+      <p class="mb-4 text-sm text-gray-600">
+        Turbo visits in this browser window: <strong>count above</strong>
+      </p>
+
+      <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
+        <dt class="font-medium">Server rendered at</dt>
+        <dd><code><%= @server_time.strftime("%H:%M:%S.%L") %></code></dd>
+
+        <dt class="font-medium">Form submissions</dt>
+        <dd><code><%= @submissions %></code></dd>
+
+        <dt class="font-medium">Current URL</dt>
+        <dd><code><%= request.path %></code></dd>
+      </dl>
+
+      <p class="mt-4 text-sm text-gray-600">
+        Click a normal link. The server time changes because a new request was
+        made, but the counter keeps increasing because JavaScript was not
+        reloaded.
+      </p>
+    </section>
+
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">Turbo event log</h2>
+
+      <p class="mb-2 text-sm text-gray-600">
+        These are real events fired by Turbo during navigation:
+      </p>
+
+      <ul class="list-disc ml-6 space-y-1 text-sm" data-turbo-drive-target="events">
+        <li class="text-gray-500">No Turbo events yet.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">1. Links</h2>
+
+    <div class="flex flex-wrap gap-3">
+      <%= link_to "Normal Turbo link → second page",
+        turbo_examples_second_path,
+        class: "rounded bg-green-200 px-3 py-2 font-medium hover:bg-green-300" %>
+
+      <%= link_to "Turbo link with replace history",
+        turbo_examples_second_path,
+        data: { turbo_action: "replace" },
+        class: "rounded bg-blue-100 px-3 py-2 font-medium hover:bg-blue-200" %>
+
+      <%= link_to "Full reload link → second page",
+        turbo_examples_second_path,
+        data: { turbo: false },
+        class: "rounded bg-red-100 px-3 py-2 font-medium hover:bg-red-200" %>
+    </div>
+
+    <p class="mt-3 text-sm text-gray-600">
+      The first two links are intercepted by Turbo. The red link opts out with
+      <code>data-turbo="false"</code>, so the browser performs a normal page
+      load.
+    </p>
+  </section>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">2. Forms</h2>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div>
+        <h3 class="font-bold text-lg mb-2">Normal form: Turbo handles it</h3>
+
+        <%= form_with url: turbo_examples_path, method: :post, class: "space-y-3" do |form| %>
+          <div>
+            <%= form.label :message, "Message" %>
+            <%= form.text_field :message,
+              placeholder: "Type something",
+              class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+          </div>
+
+          <%= form.submit "Submit with Turbo",
+            class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+        <% end %>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-lg mb-2">Opt-out form: full reload</h3>
+
+        <%= form_with url: turbo_examples_path, method: :post,
+          data: { turbo: false }, class: "space-y-3" do |form| %>
+          <div>
+            <%= form.label :message, "Message" %>
+            <%= form.text_field :message,
+              placeholder: "Type something",
+              class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+          </div>
+
+          <%= form.submit "Submit without Turbo",
+            class: "rounded bg-red-100 px-3 py-2 font-medium cursor-pointer" %>
+        <% end %>
+      </div>
+    </div>
+
+    <p class="mt-3 text-sm text-gray-600">
+      The normal form is fetched by Turbo and the redirect is followed without
+      a full reload. The opt-out form behaves like a classic Rails form.
+    </p>
+  </section>
+
+  <section class="mt-8 grid gap-6 lg:grid-cols-2">
+    <div>
+      <h2 class="font-bold text-2xl mb-2">The Rails code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;%# Normal link: Turbo Drive intercepts it %&gt;
+&lt;%= link_to "Second page", turbo_examples_second_path %&gt;
+
+&lt;%# Opt out: normal browser navigation %&gt;
+&lt;%= link_to "Second page", turbo_examples_second_path,
+  data: { turbo: false } %&gt;
+
+&lt;%# Normal form: Turbo Drive intercepts submit %&gt;
+&lt;%= form_with url: turbo_examples_path, method: :post do |form| %&gt;
+  &lt;%= form.text_field :message %&gt;
+  &lt;%= form.submit "Submit" %&gt;
+&lt;% end %&gt;</code></pre>
+    </div>
+
+    <div>
+      <h2 class="font-bold text-2xl mb-2">What happens on a visit</h2>
+
+      <ol class="list-decimal ml-6 space-y-2">
+        <li>Turbo sees a same-origin link click or form submit.</li>
+        <li>It sends a <code>fetch</code> request for the new page.</li>
+        <li>It replaces the document <code>&lt;body&gt;</code>.</li>
+        <li>It updates the URL with the History API.</li>
+        <li>It fires events like <code>turbo:before-visit</code>,
+          <code>turbo:visit</code>, <code>turbo:render</code>, and
+          <code>turbo:load</code>.</li>
+        <li>Stimulus controllers reconnect in the new body, but the
+          JavaScript <code>window</code> stays alive.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">Important Turbo attributes</h2>
+
+    <ul class="list-disc ml-6 space-y-2">
+      <li>
+        <code>data-turbo="false"</code> — opt this link or form out of Turbo.
+      </li>
+      <li>
+        <code>data-turbo-action="replace"</code> — update the current history
+        entry instead of adding a new one.
+      </li>
+      <li>
+        <code>data-turbo-track="reload"</code> — full reload if a tracked asset
+        changes. Your layout uses this on the stylesheet.
+      </li>
+      <li>
+        <code>data-turbo-confirm="Are you sure?"</code> — Turbo shows a
+        confirmation dialog before submitting.
+      </li>
+    </ul>
+  </section>
+</div>
