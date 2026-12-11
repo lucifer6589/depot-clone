@@ -1,0 +1,25 @@
+<p class="mb-2 text-sm text-gray-600">
+  Request header <code>Turbo-Frame</code>:
+  <code class="rounded bg-gray-200 px-1"><%= @frame_request.inspect %></code>
+</p>
+
+<dl class="mb-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+  <dt class="font-medium">Marker inside the frame</dt>
+  <dd><code><%= @frame_marker %></code></dd>
+
+  <dt class="font-medium">Rendered at</dt>
+  <dd><code><%= @rendered_at.strftime("%H:%M:%S.%L") %></code></dd>
+
+  <dt class="font-medium">Current step</dt>
+  <dd><code><%= @step %></code></dd>
+</dl>
+
+<% if @step == 1 %>
+  <%= link_to "Frame link → step 2",
+    turbo_frame_examples_frame_path(step: 2),
+    class: "inline-block rounded bg-blue-200 px-3 py-2 font-medium hover:bg-blue-300" %>
+<% else %>
+  <%= link_to "Frame link → back to step 1",
+    turbo_frame_examples_frame_path(step: 1),
+    class: "inline-block rounded bg-blue-200 px-3 py-2 font-medium hover:bg-blue-300" %>
+<% end %>

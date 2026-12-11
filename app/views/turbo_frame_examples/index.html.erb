@@ -1,0 +1,168 @@
+<% content_for :title, "Turbo Frames: without and with" %>
+
+<div class="w-full">
+  <h1 class="font-bold text-4xl mb-4">Turbo Frames: without vs with</h1>
+
+  <p class="mb-4">
+    Both boxes below contain a link to a different step. The left link is a
+    normal link, so Turbo Drive replaces the whole page body. The right link is
+    inside a <code>turbo_frame_tag</code>, so Turbo replaces only that frame.
+  </p>
+
+  <p class="mb-6 text-sm text-gray-600">
+    Watch the markers. A marker changes only when its part of the page is
+    re-rendered by the server.
+  </p>
+
+  <%# This box is outside both demos. It is also outside every frame. %>
+  <section class="mb-8 rounded border-2 border-amber-400 bg-amber-50 p-4">
+    <h2 class="font-bold text-2xl mb-2">Outside both demos (page shell)</h2>
+
+    <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+      <dt class="font-medium">Page marker</dt>
+      <dd><code><%= @page_marker %></code></dd>
+
+      <dt class="font-medium">Rendered at</dt>
+      <dd><code><%= @rendered_at.strftime("%H:%M:%S.%L") %></code></dd>
+
+      <dt class="font-medium">Current step</dt>
+      <dd><code><%= @step %></code></dd>
+
+      <dt class="font-medium">Turbo-Frame header</dt>
+      <dd><code><%= @frame_request.inspect %></code></dd>
+    </dl>
+
+    <p class="mt-3 text-sm">
+      If you click the <strong>normal link</strong>, this page marker changes.
+      If you click the <strong>frame link</strong>, it stays exactly the same.
+    </p>
+  </section>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">1. Without a frame</h2>
+
+      <p class="mb-3 text-sm">
+        This link is not inside any <code>turbo_frame_tag</code>. Turbo Drive
+        treats it like the normal links from the previous lesson: it fetches
+        the whole page and replaces the whole body.
+      </p>
+
+      <div class="rounded bg-gray-50 p-4">
+        <p class="mb-2 text-sm">
+          Marker rendered in this section (outside any frame):
+          <code><%= @plain_marker %></code>
+        </p>
+
+        <p class="mb-3 text-sm">
+          Turbo-Frame request header:
+          <code><%= @frame_request.inspect %></code>
+        </p>
+
+        <% if @step == 1 %>
+          <%= link_to "Normal link → step 2",
+            turbo_frame_examples_plain_path(step: 2),
+            class: "inline-block rounded bg-green-200 px-3 py-2 font-medium hover:bg-green-300" %>
+        <% else %>
+          <%= link_to "Normal link → back to step 1",
+            turbo_frame_examples_plain_path(step: 1),
+            class: "inline-block rounded bg-green-200 px-3 py-2 font-medium hover:bg-green-300" %>
+        <% end %>
+      </div>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Click it and the page marker above, the marker here, and the whole URL
+        all change.
+      </p>
+    </section>
+
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">2. With a Turbo Frame</h2>
+
+      <p class="mb-3 text-sm">
+        This link is inside <code>turbo_frame_tag "frame_demo"</code>. Turbo
+        sends the request with <code>Turbo-Frame: frame_demo</code>, takes the
+        matching frame out of the response, and replaces only this box.
+      </p>
+
+      <%= turbo_frame_tag "frame_demo", class: "block rounded bg-blue-50 p-4" do %>
+        <%= render "frame_content" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        Click it and only the blue box changes. The page marker above and the
+        marker in the left section stay the same.
+      </p>
+    </section>
+  </div>
+
+  <div class="mt-10 grid gap-8 lg:grid-cols-2">
+    <section>
+      <h2 class="font-bold text-2xl mb-2">Without frames: the code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;%# The link is outside every frame. %&gt;
+&lt;%= link_to "Normal link → step 2",
+  turbo_frame_examples_plain_path(step: 2) %&gt;
+
+# Controller: render the whole page.
+def plain
+  load_page(params[:step])
+  render :index
+end</code></pre>
+
+      <p class="mt-3 text-sm">
+        The server returns a complete HTML document. Turbo Drive uses the whole
+        <code>&lt;body&gt;</code>, which is why every marker changes.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-bold text-2xl mb-2">With frames: the code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;%# Wrap the section in a named frame. %&gt;
+&lt;%= turbo_frame_tag "frame_demo" do %&gt;
+  &lt;%= link_to "Frame link → step 2",
+    turbo_frame_examples_frame_path(step: 2) %&gt;
+&lt;% end %&gt;
+
+# Controller: return the frame for frame requests.
+def frame
+  load_page(params[:step])
+  render :frame, layout: false
+end</code></pre>
+
+      <p class="mt-3 text-sm">
+        The response contains <code>&lt;turbo-frame id="frame_demo"&gt;</code>.
+        Turbo finds that frame and swaps it into the current page without
+        touching anything outside it.
+      </p>
+    </section>
+  </div>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">What to look for</h2>
+
+    <ol class="list-decimal ml-6 space-y-2">
+      <li>
+        Click the <strong>normal link</strong>. The page marker at the top
+        changes, because the whole body was replaced.
+      </li>
+      <li>
+        Click the <strong>frame link</strong>. The page marker at the top stays
+        the same, because only the frame was replaced.
+      </li>
+      <li>
+        Inside the frame, look at <code>Turbo-Frame</code>:
+        <code>"frame_demo"</code>. That header is Turbo telling the server
+        which frame it wants.
+      </li>
+      <li>
+        On a normal whole-page request, that header is <code>nil</code>, because
+        no frame was requested.
+      </li>
+      <li>
+        The URL changes in both cases, and the Back button still works.
+      </li>
+    </ol>
+  </section>
+</div>

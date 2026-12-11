@@ -47,6 +47,12 @@ Rails.application.routes.draw do
   get "turbo_examples/second", to: "turbo_examples#second", as: :turbo_examples_second
   post "turbo_examples", to: "turbo_examples#create"
 
+  # Practice pages for comparing a whole-page link (no frame) with a link
+  # inside turbo_frame_tag (only the frame updates).
+  get "turbo_frame_examples", to: "turbo_frame_examples#index", as: :turbo_frame_examples
+  get "turbo_frame_examples/plain", to: "turbo_frame_examples#plain", as: :turbo_frame_examples_plain
+  get "turbo_frame_examples/frame", to: "turbo_frame_examples#frame", as: :turbo_frame_examples_frame
+
   scope "(:locale)" do
     resources :orders
     resources :line_items
