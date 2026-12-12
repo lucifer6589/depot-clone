@@ -1,0 +1,15 @@
+<div id="message_<%= message["id"] %>" class="rounded border border-gray-300 bg-white p-3">
+  <div class="flex items-start justify-between gap-4">
+    <p class="break-words"><%= message["body"] %></p>
+
+    <%= button_to "Remove",
+      turbo_stream_example_path(message["id"]),
+      method: :delete,
+      class: "shrink-0 rounded bg-red-100 px-3 py-1 text-sm font-medium cursor-pointer hover:bg-red-200" %>
+  </div>
+
+  <p class="mt-2 text-xs text-gray-500">
+    id: <code><%= message["id"] %></code>
+    · added at <%= message["created_at"] %>
+  </p>
+</div>

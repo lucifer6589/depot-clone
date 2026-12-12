@@ -53,6 +53,13 @@ Rails.application.routes.draw do
   get "turbo_frame_examples/plain", to: "turbo_frame_examples#plain", as: :turbo_frame_examples_plain
   get "turbo_frame_examples/frame", to: "turbo_frame_examples#frame", as: :turbo_frame_examples_frame
 
+  # Practice pages for Turbo Streams. A normal Turbo form gets a
+  # text/vnd.turbo-stream.html response; an opt-out form gets a full page.
+  get "turbo_stream_examples", to: "turbo_stream_examples#index", as: :turbo_stream_examples
+  post "turbo_stream_examples", to: "turbo_stream_examples#create"
+  delete "turbo_stream_examples", to: "turbo_stream_examples#reset", as: :reset_turbo_stream_examples
+  delete "turbo_stream_examples/:id", to: "turbo_stream_examples#destroy", as: :turbo_stream_example
+
   scope "(:locale)" do
     resources :orders
     resources :line_items

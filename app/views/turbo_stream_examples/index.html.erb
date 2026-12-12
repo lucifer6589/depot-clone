@@ -1,0 +1,324 @@
+<% content_for :title, "Turbo Stream examples" %>
+
+<div class="w-full" data-controller="turbo-drive">
+  <h1 class="font-bold text-4xl mb-4">Turbo Streams: update parts of the page from a response</h1>
+
+  <p class="mb-4">
+    Turbo Streams are server responses made of
+    <code>&lt;turbo-stream&gt;</code> actions. Each action says
+    <em>what to do</em> and <em>which element to do it to</em>:
+    append, prepend, replace, update, remove, before, or after.
+  </p>
+
+  <p class="mb-6">
+    Unlike Turbo Frames, a stream response is not tied to one wrapper element.
+    One response can update several different parts of the page at once.
+  </p>
+
+  <% if notice.present? %>
+    <p class="mb-6 rounded bg-green-100 p-3 text-green-900"><%= notice %></p>
+  <% end %>
+
+  <%# A small proof that a stream request did not navigate. %>
+  <section class="mb-8 rounded border-2 border-amber-400 bg-amber-50 p-4">
+    <h2 class="font-bold text-2xl mb-2">Is the page being replaced?</h2>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      <div>
+        <p class="text-sm text-gray-600">Page loads in this browser window</p>
+        <p class="text-4xl font-bold text-amber-700">
+          <span data-turbo-drive-target="count">...</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-600">Current URL</p>
+        <p class="text-sm"><code><%= request.path %></code></p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-600">This page was rendered at</p>
+        <p class="text-sm"><code><%= Time.current.strftime("%H:%M:%S.%L") %></code></p>
+      </div>
+    </div>
+
+    <p class="mt-3 text-sm">
+      A Turbo Stream response does not navigate, so this page-load counter
+      stays the same. The full-reload form on the left resets it to 1.
+    </p>
+  </section>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">1. Without Turbo Streams</h2>
+
+      <p class="mb-3 text-sm">
+        This form uses <code>data: { turbo: false }</code>, so the browser sends
+        a classic form request. The controller picks
+        <code>format.html</code>, redirects, and the browser reloads the whole
+        page.
+      </p>
+
+      <%= form_with url: turbo_stream_examples_path, method: :post,
+        data: { turbo: false }, class: "space-y-3" do |form| %>
+        <div>
+          <%= form.label :message, "Message" %>
+          <%= form.text_field :message,
+            placeholder: "Add without streams",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <%= form.submit "Submit (full page reload)",
+          class: "rounded bg-red-200 px-3 py-2 font-medium cursor-pointer" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        After submitting, the whole page reloads. Anything you typed in the
+        scratch pad below is lost, and the page-load counter resets to 1.
+      </p>
+    </section>
+
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">2. With Turbo Streams</h2>
+
+      <p class="mb-3 text-sm">
+        This is a normal Turbo form. The server returns
+        <code>text/vnd.turbo-stream.html</code>, and Turbo applies the actions
+        to the current page. There is no navigation.
+      </p>
+
+      <%= form_with url: turbo_stream_examples_path, method: :post,
+        class: "space-y-3" do |form| %>
+        <div>
+          <%= form.label :message, "Message" %>
+          <%= form.text_field :message,
+            placeholder: "Add with a stream",
+            class: "block w-full rounded border border-gray-400 px-3 py-2 mt-1" %>
+        </div>
+
+        <%= form.submit "Submit (Turbo Stream)",
+          class: "rounded bg-green-200 px-3 py-2 font-medium cursor-pointer" %>
+      <% end %>
+
+      <p class="mt-3 text-sm text-gray-600">
+        After submitting, only the list, the count, and the request panel
+        change. The page-load counter and the scratch pad stay as they are.
+      </p>
+    </section>
+  </div>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">Scratch pad</h2>
+
+    <p class="mb-2 text-sm text-gray-600">
+      Type something here, then submit both forms. A full reload clears it; a
+      Turbo Stream does not touch it.
+    </p>
+
+    <input type="text" placeholder="Type something here..."
+      class="block w-full rounded border border-gray-400 px-3 py-2">
+  </section>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-2">
+    <section class="rounded border border-gray-300 p-4">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 class="font-bold text-2xl">
+          Messages <%= render "count", count: @count %>
+        </h2>
+
+        <%= button_to "Clear all",
+          reset_turbo_stream_examples_path,
+          method: :delete,
+          class: "rounded bg-gray-200 px-3 py-1 text-sm font-medium cursor-pointer hover:bg-gray-300" %>
+      </div>
+
+      <div id="messages" class="space-y-3">
+        <% @messages.each do |message| %>
+          <%= render "message", message: message %>
+        <% end %>
+
+        <% if @messages.empty? %>
+          <%= render "empty_note" %>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="rounded border border-gray-300 p-4">
+      <h2 class="font-bold text-2xl mb-2">Last request</h2>
+
+      <p class="mb-3 text-sm text-gray-600">
+        Watch the <code>Format</code> and <code>Accept</code> values change
+        depending on which form you submit.
+      </p>
+
+      <%= render "last_request" %>
+    </section>
+  </div>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">The response is made of actions</h2>
+
+    <p class="mb-3">
+      Submitting the right-hand form returns something like this:
+    </p>
+
+    <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;turbo-stream action="append" target="messages"&gt;
+  &lt;template&gt;
+    &lt;div id="message_7c6b5a..."&gt;New message&lt;/div&gt;
+  &lt;/template&gt;
+&lt;/turbo-stream&gt;
+
+&lt;turbo-stream action="replace" target="message_count"&gt;
+  &lt;template&gt;
+    &lt;span id="message_count"&gt;4&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/turbo-stream&gt;
+
+&lt;turbo-stream action="replace" target="last_request"&gt;
+  &lt;template&gt;
+    &lt;div id="last_request"&gt;...&lt;/div&gt;
+  &lt;/template&gt;
+&lt;/turbo-stream&gt;</code></pre>
+
+    <p class="mt-3 text-sm">
+      Turbo reads each action in order and applies it immediately. That is why
+      one response can update several places.
+    </p>
+  </section>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-2">
+    <section>
+      <h2 class="font-bold text-2xl mb-2">Controller code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>def create
+  @message = build_message
+
+  respond_to do |format|
+    format.turbo_stream do
+      render turbo_stream: [
+        turbo_stream.append("messages",
+          partial: "message",
+          locals: { message: @message }),
+
+        turbo_stream.replace("message_count",
+          partial: "count",
+          locals: { count: @count }),
+
+        turbo_stream.replace("last_request",
+          partial: "last_request")
+      ]
+    end
+
+    format.html do
+      redirect_to turbo_stream_examples_path
+    end
+  end
+end</code></pre>
+
+      <p class="mt-3 text-sm">
+        The controller does not check for a frame. Rails chose
+        <code>format.turbo_stream</code> because the request's
+        <code>Accept</code> header asked for it.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-bold text-2xl mb-2">The form code</h2>
+
+      <pre class="overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;%# Normal Turbo form: gets a stream response. %&gt;
+&lt;%= form_with url: turbo_stream_examples_path,
+  method: :post do |form| %&gt;
+  &lt;%= form.text_field :message %&gt;
+  &lt;%= form.submit "Submit" %&gt;
+&lt;% end %&gt;
+
+&lt;%# Opt-out form: full page reload. %&gt;
+&lt;%= form_with url: turbo_stream_examples_path,
+  method: :post,
+  data: { turbo: false } do |form| %&gt;
+  &lt;%= form.text_field :message %&gt;
+  &lt;%= form.submit "Submit" %&gt;
+&lt;% end %&gt;</code></pre>
+
+      <p class="mt-3 text-sm">
+        The form itself does not say "return a stream". Turbo adds the
+        turbo-stream MIME type to the Accept header, and the server decides how
+        to respond.
+      </p>
+    </section>
+  </div>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">The stream actions</h2>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left">
+          <tr class="border-b">
+            <th class="py-2 pr-4">Action</th>
+            <th class="py-2 pr-4">What it does</th>
+            <th class="py-2">On this page</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>append</code></td>
+            <td class="py-2 pr-4">Adds content at the end of the target.</td>
+            <td class="py-2">Adds the new message to <code>#messages</code>.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>prepend</code></td>
+            <td class="py-2 pr-4">Adds content at the start of the target.</td>
+            <td class="py-2">Would add a message at the top.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>replace</code></td>
+            <td class="py-2 pr-4">Replaces the target element itself.</td>
+            <td class="py-2">Replaces <code>#message_count</code> and <code>#last_request</code>.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>update</code></td>
+            <td class="py-2 pr-4">Replaces the target's inner HTML, not the element.</td>
+            <td class="py-2">The Clear all button empties <code>#messages</code>.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>remove</code></td>
+            <td class="py-2 pr-4">Removes the target element.</td>
+            <td class="py-2">The Remove button deletes one message.</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4"><code>before</code> / <code>after</code></td>
+            <td class="py-2 pr-4">Inserts content just before or after the target.</td>
+            <td class="py-2">Useful for adding a divider or a notice.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-8 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">Why use streams instead of frames?</h2>
+
+    <ul class="list-disc ml-6 space-y-2">
+      <li>
+        <strong>Frames</strong> are tied to one wrapper element. One frame
+        request updates one frame.
+      </li>
+      <li>
+        <strong>Streams</strong> are a list of instructions. One response can
+        update the list, the count, a notification area, and a sidebar all at
+        once.
+      </li>
+      <li>
+        Frames are best for navigation and inline edit forms.
+      </li>
+      <li>
+        Streams are best for actions: create, delete, like, update a counter,
+        show a flash message.
+      </li>
+      <li>
+        Both are server-rendered HTML. Neither needs a JSON API.
+      </li>
+    </ul>
+  </section>
+</div>
