@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :testing2s
   get "admin/index"
   get "admin" => "admin#index"
   resources :users
@@ -59,6 +60,10 @@ Rails.application.routes.draw do
   post "turbo_stream_examples", to: "turbo_stream_examples#create"
   delete "turbo_stream_examples", to: "turbo_stream_examples#reset", as: :reset_turbo_stream_examples
   delete "turbo_stream_examples/:id", to: "turbo_stream_examples#destroy", as: :turbo_stream_example
+
+  # Practice page for Stimulus controllers, targets, actions, values, classes,
+  # and lifecycle callbacks.
+  get "stimulus_examples", to: "stimulus_examples#index", as: :stimulus_examples
 
   scope "(:locale)" do
     resources :orders

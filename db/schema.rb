@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_132715) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_101113) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -215,6 +215,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_132715) do
     t.index ["order_id"], name: "index_support_requests_on_order_id"
   end
 
+  create_table "testings", force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "title"
+    t.string "title2", default: "cde", null: false
+    t.string "ass1"
+    t.bigint "products_id", null: false
+    t.string "title4", null: false
+    t.string "title5"
+    t.string "title6"
+    t.index ["products_id"], name: "index_testings_on_products_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email_address", null: false
@@ -246,4 +260,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_132715) do
   add_foreign_key "reviews", "customers"
   add_foreign_key "sessions", "users"
   add_foreign_key "support_requests", "orders"
+  add_foreign_key "testings", "products", column: "products_id"
 end

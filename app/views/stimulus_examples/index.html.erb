@@ -1,0 +1,400 @@
+<% content_for :title, "Stimulus examples" %>
+
+<div class="w-full"
+  data-controller="lifecycle"
+  data-lifecycle-label-value="Page"
+  data-action="counter:changed->lifecycle#log filter:filtered->lifecycle#log">
+
+  <h1 class="font-bold text-4xl mb-4">Stimulus: add behavior to existing HTML</h1>
+
+  <p class="mb-4">
+    Stimulus is a small JavaScript framework that connects behavior to HTML
+    using data attributes. It does not render HTML and it does not manage a
+    virtual DOM. Rails renders the HTML; Stimulus makes it interactive.
+  </p>
+
+  <p class="mb-8">
+    The important attributes are:
+    <code>data-controller</code>, <code>data-action</code>,
+    <code>data-*-target</code>, <code>data-*-value</code>, and
+    <code>data-*-class</code>.
+  </p>
+
+  <section class="mb-10 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">How controllers are loaded</h2>
+
+    <p class="mb-3 text-sm">
+      Any file named <code>*_controller.js</code> inside
+      <code>app/javascript/controllers</code> is registered automatically.
+      The file name becomes the identifier:
+    </p>
+
+    <pre class="mb-4 overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100"><code>counter_controller.js      →  data-controller="counter"
+toggle_controller.js       →  data-controller="toggle"
+filter_controller.js       →  data-controller="filter"
+turbo_drive_controller.js  →  data-controller="turbo-drive"</code></pre>
+
+    <div class="grid gap-4 lg:grid-cols-2">
+      <%= render "source",
+        path: "app/javascript/controllers/index.js",
+        source: @sources["app/javascript/controllers/index.js"] %>
+
+      <%= render "source",
+        path: "app/javascript/controllers/application.js",
+        source: @sources["app/javascript/controllers/application.js"] %>
+    </div>
+
+    <div class="mt-4">
+      <%= render "source",
+        path: "app/javascript/application.js",
+        source: @sources["app/javascript/application.js"] %>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-bold text-2xl mb-2">1. Targets, actions, values, and classes</h2>
+
+    <p class="mb-4 text-sm">
+      This counter has two targets, reads its step from a value, uses classes
+      for positive and negative numbers, and accepts a per-button action
+      parameter.
+    </p>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded border border-gray-300 p-4">
+        <div data-controller="counter"
+          data-counter-step-value="1"
+          data-counter-start-value="0"
+          data-counter-positive-class="text-green-700"
+          data-counter-negative-class="text-red-700">
+
+          <p class="text-sm text-gray-600">Current count</p>
+          <p class="mb-1 text-6xl font-bold">
+            <span data-counter-target="count">0</span>
+          </p>
+
+          <p class="mb-4 text-sm">
+            Status: <code data-counter-target="status">zero</code>
+          </p>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="counter#decrement"
+              class="rounded bg-gray-200 px-3 py-2 font-medium cursor-pointer hover:bg-gray-300">
+              − step
+            </button>
+
+            <button type="button" data-action="counter#increment"
+              class="rounded bg-green-200 px-3 py-2 font-medium cursor-pointer hover:bg-green-300">
+              + step
+            </button>
+
+            <button type="button" data-action="counter#increment"
+              data-counter-step-param="5"
+              class="rounded bg-blue-200 px-3 py-2 font-medium cursor-pointer hover:bg-blue-300">
+              +5 with a param
+            </button>
+
+            <button type="button" data-action="counter#reset"
+              class="rounded bg-amber-200 px-3 py-2 font-medium cursor-pointer hover:bg-amber-300">
+              Reset
+            </button>
+          </div>
+
+          <p class="mt-4 text-sm text-gray-600">
+            The <code>+5</code> button passes
+            <code>data-counter-step-param="5"</code>, which becomes
+            <code>event.params.step</code>.
+          </p>
+        </div>
+      </div>
+
+      <%= render "source",
+        path: "app/javascript/controllers/counter_controller.js",
+        source: @sources["app/javascript/controllers/counter_controller.js"] %>
+    </div>
+
+    <div class="mt-4 rounded bg-gray-100 p-4 text-sm">
+      <p class="mb-2 font-medium">The HTML that makes it work:</p>
+      <pre class="overflow-x-auto text-xs"><code>&lt;div data-controller="counter"
+     data-counter-step-value="1"
+     data-counter-positive-class="text-green-700"&gt;
+
+  &lt;span data-counter-target="count"&gt;0&lt;/span&gt;
+
+  &lt;button data-action="counter#increment"&gt;+ step&lt;/button&gt;
+
+  &lt;button data-action="counter#increment"
+          data-counter-step-param="5"&gt;+5&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-bold text-2xl mb-2">2. Values and the value-changed callback</h2>
+
+    <p class="mb-4 text-sm">
+      The toggle stores its open/closed state in a value. Changing the value
+      calls <code>openValueChanged()</code> automatically.
+    </p>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded border border-gray-300 p-4">
+        <div data-controller="toggle"
+          data-toggle-open-value="false"
+          data-toggle-hidden-class="hidden">
+
+          <button type="button" data-action="toggle#toggle"
+            data-toggle-target="label"
+            aria-expanded="false"
+            class="rounded bg-purple-200 px-3 py-2 font-medium cursor-pointer hover:bg-purple-300">
+            Show details
+          </button>
+
+          <div data-toggle-target="content" class="hidden mt-3 rounded bg-purple-50 p-4">
+            <p class="font-medium mb-1">Now you can see me.</p>
+            <p class="text-sm">
+              The content element starts with the <code>hidden</code> class.
+              The controller removes it when <code>openValue</code> becomes
+              <code>true</code>.
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-4 text-sm text-gray-600">
+          Open it, close it, then inspect the button's
+          <code>aria-expanded</code> attribute.
+        </p>
+      </div>
+
+      <%= render "source",
+        path: "app/javascript/controllers/toggle_controller.js",
+        source: @sources["app/javascript/controllers/toggle_controller.js"] %>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-bold text-2xl mb-2">3. Target collections and input events</h2>
+
+    <p class="mb-4 text-sm">
+      This filter reads an input event, loops over all
+      <code>item</code> targets, hides the non-matching ones, and updates a
+      count. Press <kbd>Esc</kbd> to clear it.
+    </p>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded border border-gray-300 p-4">
+        <div data-controller="filter">
+          <div class="flex gap-2">
+            <input type="text"
+              data-filter-target="input"
+              data-action="input->filter#filter keydown.esc->filter#clear"
+              placeholder="Filter languages..."
+              class="block w-full rounded border border-gray-400 px-3 py-2">
+
+            <button type="button" data-action="filter#clear"
+              class="shrink-0 rounded bg-gray-200 px-3 py-2 font-medium cursor-pointer hover:bg-gray-300">
+              Clear
+            </button>
+          </div>
+
+          <p class="my-3 text-sm">
+            Showing <code data-filter-target="count">6</code> of 6
+          </p>
+
+          <ul class="space-y-2">
+            <li data-filter-target="item" class="rounded border border-gray-200 p-2">
+              <strong>Ruby</strong> — the language in this Rails app.
+            </li>
+            <li data-filter-target="item" class="rounded border border-gray-200 p-2">
+              <strong>JavaScript</strong> — runs in the browser.
+            </li>
+            <li data-filter-target="item" class="rounded border border-gray-200 p-2">
+              <strong>HTML</strong> — the markup Turbo swaps.
+            </li>
+            <li data-filter-target="item" class="rounded border border-gray-200 p-2">
+              <strong>CSS</strong> — styles the page.
+            </li>
+            <li data-filter-target="item" class="rounded border border-gray-200 p-2">
+              <strong>SQL</strong> — queries the database.
+            </li>
+            <li data-filter-target="item" class="rounded border border-gray-200 p-2">
+              <strong>Stimulus</strong> — connects behavior to the markup.
+            </li>
+          </ul>
+
+          <p data-filter-target="empty" hidden
+            class="mt-3 rounded bg-amber-100 p-3 text-sm">
+            No languages match that search.
+          </p>
+        </div>
+
+        <p class="mt-4 text-sm text-gray-600">
+          <code>this.itemTargets</code> is the plural form of the target. It
+          returns every matching element.
+        </p>
+      </div>
+
+      <%= render "source",
+        path: "app/javascript/controllers/filter_controller.js",
+        source: @sources["app/javascript/controllers/filter_controller.js"] %>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-bold text-2xl mb-2">4. Lifecycle callbacks and custom events</h2>
+
+    <p class="mb-4 text-sm">
+      This controller logs <code>connect()</code>, click actions, and custom
+      events dispatched by the other controllers. The wrapper above listens
+      for <code>counter:changed</code> and <code>filter:filtered</code>.
+    </p>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded border border-gray-300 p-4">
+        <button type="button" data-action="lifecycle#log"
+          class="rounded bg-gray-200 px-3 py-2 font-medium cursor-pointer hover:bg-gray-300">
+          Log a click
+        </button>
+
+        <ul data-lifecycle-target="output"
+          class="mt-3 max-h-64 space-y-1 overflow-y-auto text-sm"></ul>
+
+        <p class="mt-3 text-sm text-gray-600">
+          Change the counter or type in the filter and watch new entries
+          appear here.
+        </p>
+      </div>
+
+      <%= render "source",
+        path: "app/javascript/controllers/lifecycle_controller.js",
+        source: @sources["app/javascript/controllers/lifecycle_controller.js"] %>
+    </div>
+  </section>
+
+  <section class="mb-10 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">The data attributes, one by one</h2>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left">
+          <tr class="border-b">
+            <th class="py-2 pr-4">HTML</th>
+            <th class="py-2 pr-4">JavaScript</th>
+            <th class="py-2">Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-controller="counter"</code></td>
+            <td class="py-2 pr-4"><code>counter_controller.js</code></td>
+            <td class="py-2">Connect this element to that controller.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-action="counter#increment"</code></td>
+            <td class="py-2 pr-4"><code>increment()</code></td>
+            <td class="py-2">On click, call that method. The default event is click.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-action="input->filter#filter"</code></td>
+            <td class="py-2 pr-4"><code>filter(event)</code></td>
+            <td class="py-2">On input, call the method with the event object.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-counter-target="count"</code></td>
+            <td class="py-2 pr-4"><code>this.countTarget</code></td>
+            <td class="py-2">Find one target element.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-filter-target="item"</code></td>
+            <td class="py-2 pr-4"><code>this.itemTargets</code></td>
+            <td class="py-2">Find all targets with that name.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-counter-step-value="5"</code></td>
+            <td class="py-2 pr-4"><code>this.stepValue</code></td>
+            <td class="py-2">Read a typed value from HTML.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-toggle-hidden-class="hidden"</code></td>
+            <td class="py-2 pr-4"><code>this.hiddenClass</code></td>
+            <td class="py-2">Read a class name from HTML.</td>
+          </tr>
+          <tr class="border-b">
+            <td class="py-2 pr-4"><code>data-counter-step-param="5"</code></td>
+            <td class="py-2 pr-4"><code>event.params.step</code></td>
+            <td class="py-2">Pass an action-specific parameter.</td>
+          </tr>
+          <tr>
+            <td class="py-2 pr-4"><code>connect()</code> / <code>disconnect()</code></td>
+            <td class="py-2 pr-4">lifecycle callbacks</td>
+            <td class="py-2">Set up and clean up when the element appears or leaves.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mb-10 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">How this fits with Turbo</h2>
+
+    <p class="mb-3">
+      Turbo swaps HTML. Stimulus attaches behavior to whatever HTML is
+      currently on the page.
+    </p>
+
+    <ul class="list-disc ml-6 space-y-2">
+      <li>
+        After a Turbo Drive visit or frame update, the new elements get their
+        Stimulus controllers connected automatically.
+      </li>
+      <li>
+        When old elements are removed, their controllers are disconnected.
+      </li>
+      <li>
+        Use <code>connect()</code> to set up state, timers, or event
+        listeners. Use <code>disconnect()</code> to remove global listeners.
+      </li>
+      <li>
+        Stimulus is for browser behavior: dropdowns, modals, tabs, live
+        filters, character counters, copy buttons, keyboard shortcuts.
+      </li>
+      <li>
+        Turbo is for server-driven navigation and HTML updates.
+      </li>
+    </ul>
+
+    <p class="mt-3 text-sm text-gray-600">
+      Your layout already uses Stimulus for the locale selector and the Turbo
+      Drive event log, so the setup is already working in this app.
+    </p>
+  </section>
+
+  <section class="rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">Where would you use this?</h2>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <p><strong>Dropdown or mobile menu:</strong> toggle a hidden class.</p>
+      <p><strong>Tabs:</strong> switch active panels and classes.</p>
+      <p><strong>Modal dialog:</strong> open, close, and lock scroll.</p>
+      <p><strong>Live search:</strong> filter a list as the user types.</p>
+      <p><strong>Character counter:</strong> update a number on every input.</p>
+      <p><strong>Copy button:</strong> write to the clipboard and show "Copied".</p>
+      <p><strong>Auto-save:</strong> submit a form after a pause.</p>
+      <p><strong>Theme switcher:</strong> store a preference and toggle a class.</p>
+    </div>
+  </section>
+
+  <section class="mt-10 rounded border border-gray-300 p-4">
+    <h2 class="font-bold text-2xl mb-2">The importmap setup</h2>
+
+    <p class="mb-3 text-sm">
+      This app uses importmap-rails, so Stimulus is pinned in
+      <code>config/importmap.rb</code> and imported once in
+      <code>application.js</code>.
+    </p>
+
+    <%= render "source",
+      path: "config/importmap.rb",
+      source: @sources["config/importmap.rb"] %>
+  </section>
+</div>
