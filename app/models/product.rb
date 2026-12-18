@@ -1,6 +1,8 @@
 class Product < ApplicationRecord
   has_many :line_items
   has_many :comments, as: :commentable, dependent: :destroy
+  belongs_to :category, optional: true
+
   before_destroy :ensure_not_referenced_by_any_line_item
 
   has_one_attached :image

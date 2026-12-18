@@ -3,6 +3,8 @@ class Category < ApplicationRecord
   has_many :children, class_name: "Category", foreign_key: :parent_id,
     dependent: :destroy, inverse_of: :parent
 
+    has_many :products
+
   # This is the key line for nested forms. It lets us create/update/delete
   # child categories while saving the parent category.
   accepts_nested_attributes_for :children, allow_destroy: true, reject_if: :all_blank
